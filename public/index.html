@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ninja City</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <section id="startScreen" class="panel intro-panel">
+        <h1>Shadow City</h1>
+        <p>
+          Du bist ein Ninja in einer Stadt voller Polizei, dunkler Gebäude und verborgener Schätze.
+          Finde das goldene Ninjastern, sammle Waffen und bleib am Leben.
+        </p>
+        <ul>
+          <li>Bewege dich mit WASD oder den Pfeiltasten</li>
+          <li>Drücke E, um in Gebäude zu gehen und dich zu verstecken</li>
+          <li>Drücke Leertaste, um Polizisten zu attackieren</li>
+          <li>Hol dir Waffen auf der Straße und finde das goldene Ninjastern</li>
+        </ul>
+        <button id="startBtn" class="start-btn" type="button">Spiel starten</button>
+      </section>
+
+      <section id="gameScreen" class="hidden game-panel">
+        <div class="hud">
+          <div>HP: <span id="health">100</span></div>
+          <div>Waffe: <span id="weaponName">Kunai</span></div>
+          <div>Polizisten: <span id="policeCount">0</span></div>
+          <div>Status: <span id="statusText">Mission aktiv</span></div>
+        </div>
+
+        <canvas id="gameCanvas" width="900" height="560"></canvas>
+
+        <div class="controls">
+          <button id="restartBtn" type="button">Neu starten</button>
+          <div id="actionHint">Tippe E in der Nähe eines Gebäudes zum Verstecken</div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/script.js"></script>
+  </body>
+</html>
