@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ninja City</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <section id="startScreen" class="panel intro-panel">
+        <h1>Shadow City</h1>
+        <p>
+          Du bist ein Ninja in einer Stadt voller Polizei, dunkler Gebäude und verborgener Schätze.
+          Finde das goldene Ninjastern, sammle Waffen und bleib am Leben.
+        </p>
+        <ul>
+          <li>Bewege dich mit WASD oder den Pfeiltasten</li>
+          <li>Drücke E, um in Gebäude zu gehen und dich zu verstecken</li>
+          <li>Halte Leertaste oder „Angreifen“ gedrückt, wenn ein Polizist nahe ist</li>
+          <li>Normale Polizisten geben 100 Münzen</li>
+          <li>Das goldene Ninjastern gibt 100 Münzen</li>
+          <li>Kaufe Heiltränke und Upgrades im Shop</li>
+        </ul>
+        <button id="startBtn" class="start-btn" type="button">Spiel starten</button>
+      </section>
+
+      <section id="gameScreen" class="hidden game-panel">
+        <div class="hud">
+          <div>HP: <span id="health">100</span></div>
+          <div>Waffe: <span id="weaponName">Kunai</span></div>
+          <div>Münzen: <span id="coins">0</span></div>
+          <div>Polizisten: <span id="policeCount">0</span></div>
+          <div>Status: <span id="statusText">Mission aktiv</span></div>
+          <div>Zeit: <span id="timer">5:00</span></div>
+          <button id="shopBtn" class="shop-open-btn" type="button">Shop</button>
+        </div>
+
+        <canvas id="gameCanvas" width="1200" height="700" tabindex="0" aria-label="Spielfeld"></canvas>
+
+        <section id="deathScreen" class="game-over-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="deathTitle">
+          <div class="game-over-panel">
+            <p class="game-over-kicker">SHADOW CITY</p>
+            <h2 id="deathTitle">Du wurdest geschnappt</h2>
+            <p class="game-over-copy">Deine Runde ist vorbei. Hier ist deine Bilanz:</p>
+            <dl class="round-stats">
+              <div><dt>Polizisten besiegt</dt><dd id="finalPoliceDefeated">0</dd></div>
+              <div><dt>Münzen gesammelt</dt><dd id="finalCoins">0</dd></div>
+              <div><dt>Ninjastern gefunden</dt><dd id="finalStars">0</dd></div>
+              <div><dt>Überlebt</dt><dd id="finalTime">0:00</dd></div>
+            </dl>
+            <button id="deathRestartBtn" class="start-btn" type="button">Nochmal spielen</button>
+          </div>
+        </section>
+
+        <section id="winScreen" class="game-over-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+          <div class="game-over-panel win-panel">
+            <p class="game-over-kicker">MISSION ERFOLGREICH</p>
+            <h2 id="winTitle">Darwin besiegt</h2>
+            <p class="game-over-copy">Du hast die gesamte Polizei besiegt und die Stadt gesichert.</p>
+            <dl class="round-stats">
+              <div><dt>Polizisten besiegt</dt><dd id="winPoliceDefeated">0</dd></div>
+              <div><dt>Münzen gesammelt</dt><dd id="winCoins">0</dd></div>
+              <div><dt>Ninjastern gefunden</dt><dd id="winStars">0</dd></div>
+              <div><dt>Überlebt</dt><dd id="winTime">0:00</dd></div>
+            </dl>
+            <button id="winRestartBtn" class="start-btn" type="button">Nochmal spielen</button>
+          </div>
+        </section>
+
+        <dialog id="shopDialog" class="shop-dialog">
+          <div class="shop-heading">
+            <div>
+              <p class="shop-kicker">NINJA-AUSRÜSTUNG</p>
+              <h2>Shop</h2>
+            </div>
+            <button id="closeShopBtn" class="shop-close-btn" type="button" aria-label="Shop schließen">×</button>
+          </div>
+          <p class="shop-balance">Deine Münzen: <strong id="shopCoins">0</strong></p>
+          <div class="shop-items">
+            <article class="shop-item">
+              <div><h3>Heiltrank</h3><p>Stellt 35 HP wieder her.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="99" value="1" step="1" data-quantity="healing" aria-label="Heiltränke Anzahl"></label>
+              <button type="button" data-buy="healing" data-cost="80">80 Münzen</button>
+            </article>
+            <article class="shop-item">
+              <div><h3>Schärfere Klinge</h3><p>Erhöht den Angriffsschaden.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="99" value="1" step="1" data-quantity="damage" aria-label="Klingenverbesserungen Anzahl"></label>
+              <button type="button" data-buy="damage" data-cost="150">150 Münzen</button>
+            </article>
+            <article class="shop-item">
+              <div><h3>Leichte Schuhe</h3><p>Erhöht deine Laufgeschwindigkeit.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="99" value="1" step="1" data-quantity="speed" aria-label="Schuhe Anzahl"></label>
+              <button type="button" data-buy="speed" data-cost="120">120 Münzen</button>
+            </article>
+            <article class="shop-item">
+              <div><h3>Herz-Amulett</h3><p>Erhöht deine maximale Gesundheit um 250 HP.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="99" value="1" step="1" data-quantity="health" aria-label="Herz-Amulette Anzahl"></label>
+              <button type="button" data-buy="health" data-cost="180">180 Münzen</button>
+            </article>
+            <article class="shop-item">
+              <div><h3>Schattenrüstung</h3><p>Verringert den Schaden durch Polizisten.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="99" value="1" step="1" data-quantity="armor" aria-label="Rüstungsverbesserungen Anzahl"></label>
+              <button type="button" data-buy="armor" data-cost="160">160 Münzen</button>
+            </article>
+            <article class="shop-item">
+              <div><h3>Lange Klinge</h3><p>Erhöht die Reichweite deiner Angriffe.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="99" value="1" step="1" data-quantity="range" aria-label="Klingenreichweiten Anzahl"></label>
+              <button type="button" data-buy="range" data-cost="130">130 Münzen</button>
+            </article>
+            <article class="shop-item">
+              <div><h3>Rauchbombe</h3><p>Die Polizei verliert 7 Sekunden deine Spur.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="99" value="1" step="1" data-quantity="smoke" aria-label="Rauchbomben Anzahl"></label>
+              <button type="button" data-buy="smoke" data-cost="100">100 Münzen</button>
+            </article>
+            <article class="shop-item">
+              <div><h3>Drachenschwert</h3><p>Gibt +15 Schaden pro Kauf, bis zu 3-mal.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="3" value="1" step="1" data-quantity="dragon" aria-label="Drachenschwert-Verbesserungen Anzahl"></label>
+              <button type="button" data-buy="dragon" data-cost="200">200 Münzen</button>
+            </article>
+            <article class="shop-item">
+              <div><h3>Glücksbringer</h3><p>Gibt +25 Münzen pro Stern, bis zu 3-mal.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="3" value="1" step="1" data-quantity="luck" aria-label="Glücksbringer Anzahl"></label>
+              <button type="button" data-buy="luck" data-cost="170">170 Münzen</button>
+            </article>
+            <article class="shop-item">
+              <div><h3>Kritische Klinge</h3><p>Jeder Kauf gibt 5% kritische Trefferchance.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="10" value="1" step="1" data-quantity="crit" aria-label="Kritische Trefferanzahl"></label>
+              <button type="button" data-buy="crit" data-cost="190">190 Münzen</button>
+            </article>
+            <article class="shop-item">
+              <div><h3>Vampir-Klinge</h3><p>Besiegte Gegner geben dir 10 HP zurück.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="1" value="1" step="1" data-quantity="vampire" aria-label="Vampir-Klinge Anzahl"></label>
+              <button type="button" data-buy="vampire" data-cost="220">220 Münzen</button>
+            </article>
+            <article class="shop-item">
+              <div><h3>Münzmagnet</h3><p>Erhöht Münzen pro Polizistenkill bis auf 3x.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="2" value="1" step="1" data-quantity="coin" aria-label="Münzmagnet Anzahl"></label>
+              <button type="button" data-buy="coin" data-cost="240">240 Münzen</button>
+            </article>
+            <article class="shop-item">
+              <div><h3>Polizei-Betaubung</h3><p>Alle Polizisten sind 5 Sekunden betäubt pro Kauf.</p></div>
+              <label class="shop-quantity">Anzahl<input type="number" min="1" max="5" value="1" step="1" data-quantity="stun" aria-label="Betäubungsanzahl"></label>
+              <button type="button" data-buy="stun" data-cost="150">150 Münzen</button>
+            </article>
+          </div>
+          <p id="shopMessage" class="shop-message" aria-live="polite"></p>
+        </dialog>
+
+        <div class="controls">
+          <button id="restartBtn" type="button">Neu starten</button>
+          <div id="actionHint">Tippe E in der Nähe eines Gebäudes zum Verstecken</div>
+          <div class="movement-pad" aria-label="Bewegungssteuerung">
+            <button type="button" data-move="ArrowUp" aria-label="Nach oben">↑</button>
+            <div>
+              <button type="button" data-move="ArrowLeft" aria-label="Nach links">←</button>
+              <button type="button" data-move="ArrowDown" aria-label="Nach unten">↓</button>
+              <button type="button" data-move="ArrowRight" aria-label="Nach rechts">→</button>
+            </div>
+          </div>
+          <button type="button" class="attack-control" data-action="attack">Angreifen</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="./script.js?v=20261212-five-minute-timer-v2"></script>
+  </body>
+</html>
